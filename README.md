@@ -118,6 +118,8 @@ medusa -h 192.168.56.104 -U users.txt -P pass.txt -M http \
 
 Mesmo com a falha, consegui efetuar o login no DVWA (192.168.56.104/dvwa/login.php)
 
+![Registro da limitação DVWA](Imagens/LOGIN_DVWA.PNG)
+
 ---
 
 ## 5. Conclusão
