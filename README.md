@@ -99,7 +99,7 @@ smbclient -L //192.168.56.104 -U msfadmin
 
 ---
 
-### 3.3. Registro de limitação observada no formulário web (DVWA)
+### 3.2. Registro de limitação observada no formulário web (DVWA)
 
 Durante a atividade, um dos comandos apresentados na aula para atacar o formulário de login do DVWA não funcionou conforme esperado:
 
@@ -122,5 +122,5 @@ Mesmo com a falha, consegui efetuar o login no DVWA (192.168.56.104/dvwa/login.p
 
 ---
 
-## 5. Conclusão
+## 4. Conclusão
 Com este exercício, aprendi e refleti bastante sobre a importância da segurança da informação na prática. Adotar senhas fortes, longas e únicas trocando-as imediatamente em caso de suspeita ou confirmação de comprometimento; e ativar a autenticação multifator sempre que possível dificulta muito o trabalho de quem tenta invadir um sistema.
