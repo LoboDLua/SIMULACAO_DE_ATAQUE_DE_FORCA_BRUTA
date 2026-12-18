@@ -112,11 +112,11 @@ medusa -h 192.168.56.104 -U users.txt -P pass.txt -M http \
 
 **Análise técnica do erro:**
 
- Busquei tentar entender o que poderia ter ocorrido e encontrar uma solução, em minha busca, encontrei as seguintes informações referente ao erro;
+ Busquei entender o motivo da falha e encontrei os seguintes pontos:
 - O módulo `-M http` do Medusa é voltado para autenticação HTTP básica, não reconhecendo parâmetros de formulários HTML (`PAGE`, `FORM`, `FAIL`), o que gera avisos de método inválido (`Invalid method`) ou falsos positivos.
 - Ao tentar adaptar para o módulo `-M web-form`, a página `/dvwa/login.php` responde com redirecionamento HTTP `302`, que o `web-form` não processa nesse fluxo. Para automatizar esse teste com o Medusa, seria necessário mirar diretamente no módulo interno de *Brute Force* do DVWA (`/dvwa/vulnerabilities/brute/`) enviando o cookie de sessão autenticado (`PHPSESSID` e `security=low`) via `CUSTOM-HEADER`.
 
-Mesmo com a falha, consegui efetuar o login no DVWA (192.168.56.104/dvwa/login.php)
+Mesmo com a falha na automação (que gerou falsos positivos no terminal à direita), validei o acesso manual ao DVWA (192.168.56.104/dvwa/login.php), como mostra o navegador à esquerda:
 
 ![Registro da limitação DVWA](Imagens/LOGIN_DVWA.PNG)
 
