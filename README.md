@@ -1,19 +1,19 @@
 # Simulação de Ataque de Força Bruta com Medusa e Nmap
 
-> **Aviso ético:** Todos os testes descritos neste repositório foram realizados exclusivamente em ambiente de laboratório local e isolado (Oracle VirtualBox em rede *Host-Only*), com máquinas intencionalmente vulneráveis, apenas para fins educacionais. Nunca utilize essas técnicas contra sistemas ou redes sem autorização expressa.
+> **Aviso ético:** Todos os testes descritos neste repositório foram realizados exclusivamente em ambiente de laboratório local e isolado (Oracle VirtualBox em rede *Host-Only*), com máquinas intencionalmente vulneráveis, apenas para fins educacionais. 
 
 ## Objetivo
 
-Este projeto documenta uma atividade prática inspirada em um desafio da DIO, simulando ataques de **força bruta**, **enumeração de usuários** e ***password spraying*** com **Nmap** e **Medusa** no **Kali Linux**, tendo o **Metasploitable 2** (e o **DVWA**) como ambiente alvo.
+Este projeto documenta uma atividade prática inspirada em um desafio da DIO, simulando ataques de **força bruta**, **enumeração de usuários** e ***password spraying*** com **Nmap** e **Medusa** no **Kali Linux**, tendo o **Metasploitable ** (e o **DVWA**) como ambiente alvo.
 
-O propósito foi entender na prática como serviços mal configurados e credenciais fracas facilitam acessos não autorizados — e como mitigar esses riscos.
+O propósito foi entender na prática como serviços mal configurados e credenciais fracas facilitam acessos não autorizados e como mitigar esses riscos.
 
 ---
 
 ## 1. Ambiente e Reconhecimento
 
 - **Atacante:** Kali Linux (Oracle VirtualBox — adaptador *Host-Only*)
-- **Alvo:** Metasploitable 2 / DVWA (Oracle VirtualBox — adaptador *Host-Only*)
+- **Alvo:** Metasploitable  / DVWA (Oracle VirtualBox — adaptador *Host-Only*)
 
 Primeiro, conferi o IP da interface de rede, testei a conectividade com o alvo via `ping` e mapeei as portas e versões de serviços com o `nmap`:
 
@@ -53,11 +53,13 @@ echo -e "password\n123456\nWelcome123\nmsfadmin" > senhas_spray.txt
 
 ---
 
-## 3. Cenários Testados e Validação de Acesso
 
-### 3.1. Validação de acesso no serviço FTP (porta 21)
+### 3. Força bruta em FTP
 
-Após identificar a porta 21 aberta (`vsftpd 2.3.4`), testei o acesso direto ao serviço FTP utilizando a credencial fraca/reaproveitada (`msfadmin:msfadmin`) e listei os arquivos do diretório para comprovar o acesso:
+Utilizei o Medusa com as *wordlists* criadas para testar credenciais no serviço FTP:
+
+
+Após identificar a credencial válida, validei o acesso conectando diretamente ao serviço FTP e listando os arquivos do diretório:
 
 ```bash
 ftp 192.168.56.104
@@ -67,12 +69,13 @@ ftp 192.168.56.104
 
 ---
 
-### 3.2. Enumeração de usuários e *Password Spraying* em SMB (portas 139/445)
+### 3.1. Enumeração de usuários e *Password Spraying* em *SMB*
 
 Primeiro, utilizei o `enum4linux` para automatizar a coleta de informações do alvo, listando usuários e compartilhamentos disponíveis:
 
 ```bash
 enum4linux -a 192.168.56.104 | tee enum4_output.txt
+
 less enum4_output.txt
 ```
 
@@ -108,22 +111,14 @@ medusa -h 192.168.56.104 -U users.txt -P pass.txt -M http \
 ```
 
 **Análise técnica do erro:**
+
+ Busquei tentar entender o que poderia ter ocorrido e encontrar uma solução, em minha busca, encontrei as seguintes informações referente ao erro;
 - O módulo `-M http` do Medusa é voltado para autenticação HTTP básica, não reconhecendo parâmetros de formulários HTML (`PAGE`, `FORM`, `FAIL`), o que gera avisos de método inválido (`Invalid method`) ou falsos positivos.
 - Ao tentar adaptar para o módulo `-M web-form`, a página `/dvwa/login.php` responde com redirecionamento HTTP `302`, que o `web-form` não processa nesse fluxo. Para automatizar esse teste com o Medusa, seria necessário mirar diretamente no módulo interno de *Brute Force* do DVWA (`/dvwa/vulnerabilities/brute/`) enviando o cookie de sessão autenticado (`PHPSESSID` e `security=low`) via `CUSTOM-HEADER`.
 
----
-
-## 4. Recomendações de Mitigação
-
-Com base nos cenários simulados neste laboratório, as principais medidas para reduzir esses riscos são:
-
-- **Senhas longas, únicas e uso de gerenciador:** evitar senhas padrão (`msfadmin`) ou comuns (`123456`, `password`) e nunca reutilizar a mesma senha entre serviços diferentes (como FTP e SMB).
-- **Autenticação Multifator (MFA):** mesmo que uma senha seja descoberta por força bruta ou *password spraying*, uma segunda camada de verificação impede o acesso direto.
-- **Limitação de tentativas (*rate limiting*) e bloqueio temporário:** limitar quantas tentativas de login um mesmo IP ou conta pode fazer em sequência dificulta ataques automatizados com ferramentas como o Medusa, mantendo também monitoramento contra *password spraying* (poucas tentativas distribuídas em vários usuários).
-- **Redução da superfície de ataque (SMB e FTP):** desabilitar a enumeração anônima no SMB (para impedir que ferramentas como o `enum4linux` listem usuários e compartilhamentos sem autenticação), desativar serviços desnecessários e substituir protocolos legados ou versões vulneráveis (como FTP em texto claro) por alternativas seguras e atualizadas (como SFTP).
+Mesmo com a falha, consegui efetuar o login no DVWA (192.168.56.104/dvwa/login.php)
 
 ---
 
 ## 5. Conclusão
-
-Com este exercício, aprendi e refleti bastante sobre a importância da segurança da informação na prática. Adotar senhas fortes, longas e únicas — trocando-as imediatamente em caso de suspeita ou confirmação de comprometimento — e ativar a autenticação multifator sempre que possível dificulta muito o trabalho de quem tenta invadir um sistema.
+Com este exercício, aprendi e refleti bastante sobre a importância da segurança da informação na prática. Adotar senhas fortes, longas e únicas trocando-as imediatamente em caso de suspeita ou confirmação de comprometimento; e ativar a autenticação multifator sempre que possível dificulta muito o trabalho de quem tenta invadir um sistema.
